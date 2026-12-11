@@ -1,0 +1,24 @@
+title: IIS Worker Starting a Command Interpreter
+id: fd039c83-a869-4b13-8432-6ceca8d26775
+status: experimental
+description: Investigate unusual IIS child processes. Not specific to a CVE.
+references:
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+author: nemesiis-guard contributors
+date: 2026-12-11
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith: '\w3wp.exe'
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\cscript.exe'
+            - '\wscript.exe'
+    condition: selection
+falsepositives:
+    - Approved applications running maintenance scripts
+level: high

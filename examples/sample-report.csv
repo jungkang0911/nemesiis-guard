@@ -1,0 +1,2 @@
+Site,Application,Priority,Stack,SystemWeb,TargetFramework,TargetCheck,BindingScope,Bindings,Pool,CLR,OS,Framework,Release,ESUEnd,PatchState,Action,PhysicalPath
+Demo,/,Urgent,System.Web,Possible,4.7.2,AtLeast462,NonLoopback,*:443:example.invalid,DemoPool,v4.0,Windows Server 2012 R2,4.8,528049,2026-10-13,Unverified,Migrate OS and patch .NET,C:\Sites\Demo
