@@ -7,11 +7,28 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
-      - name: Analyze and test with Windows PowerShell
+      - name: Run offline smoke checks
+        shell: powershell
+        run: ./tests/Smoke.ps1
+      - name: Locate test modules
+        shell: pwsh
+        run: |
+          foreach ($name in 'Pester','PSScriptAnalyzer') {
+            $min = if ($name -eq 'Pester') { [version]'5.0' } else { [version]'1.20' }
+            $mod = Get-Module -ListAvailable $name | Where-Object Version -ge $min | Sort-Object Version -Descending | Select-Object -First 1
+            if (-not $mod) {
+              Install-PSResource $name -Scope CurrentUser -TrustRepository
+              $mod = Get-Module -ListAvailable $name | Sort-Object Version -Descending | Select-Object -First 1
+            }
+            "$name=$($mod.Path)" >> $env:GITHUB_ENV
+          }
+      - name: Analyze module
         shell: powershell
         run: |
-          Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force -SkipPublisherCheck
-          Install-Module PSScriptAnalyzer -RequiredVersion 1.24.0 -Scope CurrentUser -Force
-          Import-Module Pester -RequiredVersion 5.7.1
+          Import-Module $env:PSScriptAnalyzer
           Invoke-ScriptAnalyzer -Path src -Recurse -Severity Error -ErrorAction Stop | ForEach-Object { throw $_.Message }
+      - name: Run Pester on Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          Import-Module $env:Pester
           Invoke-Pester -Path tests -CI
